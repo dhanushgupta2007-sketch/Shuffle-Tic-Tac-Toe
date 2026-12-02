@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content = "#f4f1ea">
+    <title>SHIFTXO - Shuffle Tic Tac Toe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="game-container">
+        <header class="header">
+            <div class="logo">SHIFT<span>XO</span></div>
+            <p>Think fast. Adapt faster</p>
+        </header>
+        <section class="mode-switch" role="group" aria-label="Game mode">
+            <button id="mode-cpu" class="mode-btn active" type="button">1P vs CPU</button>
+            <button id="mode-pvp" class="mode-btn" type="button">2 Players</button>
+        </section>
+        <section class="game-info">
+            <div class="info-card">
+                <span>LEVEL</span>
+                <strong id="level">1</strong>
+            </div>
+            <div class="info-card">
+                <span>BOARD</span>
+                <strong id="board-size">3 x 3</strong>
+            </div>
+            <div class="info-card">
+                <span>WIN LENGTH</span>
+                <strong id="win-length">3</strong>
+            </div>
+        </section>
+        <section class="turn-section">
+            <div>
+                <span class="muted">CURRENT TURN</span>
+                <h2 id="turn">Your Turn (X)</h2>
+            </div>
+            <div class="shuffle-counter">
+                <span id="shuffle-label" class="muted">SHUFFLES (EVERY 3)</span>
+                <strong id="shuffle-count">0 / 2</strong>
+            </div>
+        </section>
+        <div id="game-message" class="game-message">Place your first mark</div>
+        <section class="board-wrapper">
+            <div id="board" class="board"></div>
+        </section>
+        <section class="game-controls">
+            <button id="restart-btn" class="secondary-btn" type="button">Restart</button>
+            <button id="next-btn" class="primary-btn" type="button" hidden>
+                Next Level ->
+            </button>
+        </section>
+        <section class="instructions">
+            <h3>How to play</h3>
+            <p id="instructions-text">
+                Get consecutive marks to win. Every 3 moves on this 3 x 3 board,
+                all placed marks shuffle randomly (increasing by 1 move per grid size).
+                You get two shuffles per level. Adapt and keep playing.
+            </p>
+        </section>
+        <div id="overlay" class="overlay" hidden>
+            <div class="result-card">
+                <h2 id="result-title">YOU WIN</h2>
+                <p id="result-description">Great Job</p>
+                <button id="continue-btn" class="primary-btn" type="button">Continue</button>
+            </div>
+        </div>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
