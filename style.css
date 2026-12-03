@@ -1,8 +1,8 @@
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
+  *{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+   }
 
     :root {
         --bg: #f4f1ea;
@@ -140,7 +140,7 @@
         margin-bottom: 16px;
     }
 
-    turn-section h2{
+    .turn-section h2{
         margin-top: 4px;
         font-size: 20px;
         font-weight:900;
@@ -186,7 +186,7 @@
         display: grid;
         grid-template-columns: repeat(var(--grid-size),minmax(0, 1fr));
         grid-template-rows: repeat(var(--grid-size), minmax(0, 1fr));
-        gap: clamp(4px, 0.8px, 8px);
+        gap: clamp(4px, 0.8vw, 8px);
         width: min(92vw, 560px);
         aspect-ratio: 1;
         flex-shrink: 0;
@@ -211,7 +211,7 @@
         transition: background 0.12s ease, transform 0.08s ease;
     }
 
-    .cell::not(:disabled):hover{
+    .cell:not(:disabled):hover{
         background: var(--cell-hover);
     }
 
@@ -265,17 +265,17 @@
         color: #ffffff;
     }
 
-    .secondarybtn{
+    .secondary-btn{
         background: var(--paper);
         color: var(--ink);
     }
 
-    .primary-btn:hover,.secondarybtn:hover{
+    .primary-btn:hover,.secondary-btn:hover{
         transform: translate(-1px,-1px);
         box-shadow: 3px 3px 0px var(--ink);
     }
 
-    .primary-btn:active,.secondarybtn.active{
+    .primary-btn:active,.secondary-btn.active{
         transform: translate(2px, 2px);
         box-shadow: none;
     }
@@ -300,7 +300,7 @@
 
     .overlay{
         position: fixed;
-        inset = 0;
+        inset: 0;
         background: rgba(24,24,22,0.72);
         display: flex;
         align-items: center;
@@ -338,7 +338,6 @@
     }
     @media (max-width: 480px){
         body{padding: 20px 12px}
-    }
 
     .logo{
         font-size: 30px;
@@ -367,3 +366,4 @@
     .instructions{
         padding: 14px 16px;
     }
+}
