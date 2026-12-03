@@ -11,6 +11,9 @@ const game = {
   gameOver: false,
   cpuThinking: false,
   cpuTimer: null,
+  isShuffling: false,
+  nextShuffleMap: null,
+  shuffleTimer: null,
 };
 
 const elements = {
@@ -25,6 +28,7 @@ const elements = {
   shuffleCount: document.getElementById("shuffle-count"),
   message: document.getElementById("game-message"),
   instructionsText: document.getElementById("instructions-text"),
+  newGame: document.getElementById("new-game-btn"),
   restart: document.getElementById("restart-btn"),
   next: document.getElementById("next-btn"),
   overlay: document.getElementById("overlay"),
@@ -45,12 +49,20 @@ function startGame() {
     clearTimeout(game.cpuTimer);
     game.cpuTimer = null;
   }
+  if(game.shuffleTimer){
+    clearTimeout(game.shuffleTimer);
+    game.shuffleTimer = null;
+  }
   game.board = Array(game.size * game.size).fill(null);
   game.currentPlayer = "X";
   game.moves = 0;
   game.shuffles = 0;
   game.gameOver = false;
   game.cpuThinking = false;
+  game.isShuffling = false;
+  game.nextShuffleMap = null;
+  elements.board.classList.remove("is-shuffling");
+  elements.message.classList.remove("shuffle-soon");
   elements.overlay.hidden = true;
   elements.next.hidden = true;
 
@@ -82,17 +94,21 @@ function updateUI() {
     elements.turn.textContent = `Player ${game.currentPlayer}`;
   }
 
-  elements.turn.classList.toggle("toggle-o", game.currentPlayer === "O");
+  elements.turn.classList.toggle("turn-o", game.currentPlayer === "O");
   elements.shuffleLabel.textContent = `SHUFFLES (EVERY ${threshold})`;
   elements.shuffleCount.textContent = `${game.shuffles} / ${MAX_SHUFFLES}`;
   elements.instructionsText.textContent = `Get ${getWinLength(game.size)} consecutive marks to win. Every ${threshold} moves on this ${game.size} x ${game.size} board, all placed marks shuffle randomly (increasing by 1 move per grid size). You get ${MAX_SHUFFLES} shuffles per level.`;
 }
 
-function renderBoard(winningCells = []) {
+function renderBoard(winningCells = [], animateShuffle = false) {
   elements.board.innerHTML = "";
   elements.board.style.setProperty("--grid-size", game.size);
-  const lockBoard = game.gameOver || game.cpuThinking;
-
+  const lockBoard = game.gameOver || game.cpuThinking || game.isShuffling;
+  
+  const threshold = getShuffleThreshold();
+  const movesLeft = threshold * (game.shuffles + 1) - game.moves;
+  const showPreview = !game.gameOver && !game.isShuffling && game.shuffles < MAX_SHUFFLES
+                        && movesLeft === 1 && game.nextShuffleMap;
   game.board.forEach((mark, index) => {
     const cell = document.createElement("button");
     cell.type = "button";
@@ -106,6 +122,10 @@ function renderBoard(winningCells = []) {
     if (mark) {
       cell.textContent = mark;
       cell.classList.add(mark.toLowerCase());
+      if(animateShuffle) cell.classList.add("cell-shuffled");
+    }else if(showPreview && game.nextShuffleMap.has(index)){
+        cell.classList.add("preview-cell");
+        cell.dataset.ghost = game.nextShuffleMap.get(index);
     }
 
     if (winningCells.includes(index)) {
@@ -116,7 +136,7 @@ function renderBoard(winningCells = []) {
   });
 }
 function makeMove(index) {
-  if (game.gameOver) return;
+  if (game.gameOver || game.isShuffling) return;
   if (game.board[index] !== null) return;
   game.board[index] = game.currentPlayer;
   game.moves++;
@@ -130,59 +150,52 @@ function makeMove(index) {
     finishDraw();
     return;
   }
-  let shuffledThisTurn = false;
   const threshold = getShuffleThreshold();
 
   if (
     game.shuffles < MAX_SHUFFLES &&
     game.moves >= threshold * (game.shuffles + 1)
   ) {
-    shuffleBoard();
-    shuffledThisTurn = true;
-
-    const shuffleWinner = checkWinner();
-    if (shuffleWinner) {
-      finishGame(shuffleWinner);
-      return;
-    }
-    if (game.board.every((cell) => cell !== null)) {
-      finishDraw();
-      return;
-    }
-  }
-  game.currentPlayer = game.currentPlayer === "X" ? "O" : "X";
-  if (game.mode === "cpu" && game.currentPlayer === "O") {
-    game.cpuThinking = true;
-    updateUI();
-    renderBoard();
-
-    if (!shuffledThisTurn) {
-      elements.message.textContent = "CPU is calculating its move...";
-    }
-    game.cpuTimer = setTimeout(() => {
-      game.cpuThinking = false;
-      game.cpuTimer = null;
-      const cpuIndex = getBestCpuMove();
-      if (cpuIndex !== -1) {
-        makeMove(cpuIndex);
-      }
-    }, 340);
+    triggerShuffle();
     return;
   }
-  game.cpuThinking = false;
-  updateUI();
-  renderBoard();
-
-  if (!shuffledThisTurn) {
-    elements.message.textContent =
-      game.mode === "cpu"
-        ? "Your turn! Place X."
-        : `Player ${game.currentPlayer}'s turn.`;
+  const movesLeft = threshold * (game.shuffles + 1) - game.moves;
+  if(game.shuffles < MAX_SHUFFLES && movesLeft === 1 && !game.nextShuffleMap){
+    game.nextShuffleMap= createShufflePlan();
   }
+  advanceTurn(false);
+}
+function advanceTurn(shuffledThisTurn){
+    game.currentPlayer = game.currentPlayer === "X" ? "O" : "X";
+    if(game.mode === "cpu" && game.currentPlayer==="O"){
+        game.cpuThinking = true;
+        updateUI();
+        renderBoard();
+
+        if(!shuffledThisTurn){
+            elements.message.textContent = "CPU is calculating its move";
+        }
+        game.cpuTimer = setTimeout(()=>{
+            game.cpuThinking = false;
+            game.cpuTimer = null;
+            const cpuIndex = getBestCpuMove();
+            if(cpuIndex!==-1){
+                makeMove(cpuIndex);
+            }
+        },1000);
+        return;
+    }
+    game.cpuThinking = false;
+    updateUI();
+    renderBoard();
+    if(!shuffledThisTurn){
+        elements.message.textContent = game.mode === "cpu" ? "Your turn! Place X."
+                                    : `Player ${game.currentPlayer}'s turn.`;
+    }
 }
 
 elements.board.addEventListener("click", (event) => {
-  if (game.cpuThinking) return;
+  if (game.cpuThinking || game.isShuffling) return;
   const cell = event.target.closest(".cell");
   if (!cell) return;
   makeMove(Number(cell.dataset.index));
@@ -341,26 +354,65 @@ function checkWinner() {
   }
   return null;
 }
-
-function shuffleBoard() {
-  const marks = game.board.filter(Boolean);
-  const newBoard = Array(game.board.length).fill(null);
-  const positions = Array.from(
-    {
-      length: game.board.length,
-    },
-    (_, index) => index,
-  );
-  shuffleArray(positions);
-  shuffleArray(marks);
-  marks.forEach((mark, index) => {
-    newBoard[positions[index]] = mark;
-  });
-  game.board = newBoard;
-  game.shuffles++;
-  elements.message.textContent = `Board shuffled after ${game.moves} moves! ${MAX_SHUFFLES - game.shuffles} shuffle(s) left.`;
+function createShufflePlan(){
+    const occupiedIndices = [];
+    const marks = [];
+    game.board.forEach((mark,index)=>{
+        if(mark!=null){
+            occupiedIndices.push(index);
+            marks.push(mark);
+        }
+    });
+    if(marks.length === 0) return null;
+    const targetPositions = Array.from(
+        {length:game.board.length},
+        (_,index)=>index
+    );
+    shuffleArray(targetPositions);
+    shuffleArray(marks);
+    const plan = new Map();
+    marks.forEach((mark,i)=>{plan.set(targetPositions[i],mark)});
+    return plan;
 }
+function triggerShuffle(){
+    game.isShuffling = true;
+    game.cpuThinking = false;
+    if(game.cpuTimer){
+        clearTimeout(game.cpuTimer);
+        game.cpuTimer = null;
+    }
+    const plan = game.nextShuffleMap || createShufflePlan();
+    game.nextShuffleMap = null;
+    const newBoard = Array(game.board.length).fill(null);
+    if(plan){
+        plan.forEach((mark,targetIndex)=>{newBoard[targetIndex] = mark;})
+    }
+    game.board = newBoard;
+    game.shuffles++;
+    elements.board.classList.remove("is-shuffling");
+    void elements.board.offsetWidth;
+    elements.board.classList.add("is-shuffling");
+    elements.message.classList.remove("shuffle-soon");
+    elements.message.textContent = `Board shuffled after ${game.moves} moves! ${MAX_SHUFFLES - game.shuffles} shuffle(s) left.`;
+    updateUI();
+    renderBoard([],true);
 
+    game.shuffleTimer = setTimeout(()=>{
+        game.isShuffling = false;
+        game.shuffleTimer = null;
+        elements.board.classList.remove("is-shuffling");
+        const shuffleWinner = checkWinner();
+        if(shuffleWinner){
+            finishGame(shuffleWinner);
+            return;
+        }
+        if(game.board.every((cell) => cell!==null)){
+            finishDraw();
+            return;
+        }
+        advanceTurn(true);
+    },420);
+}
 function shuffleArray(array) {
   for (let i = array.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -447,6 +499,10 @@ function nextLevel(){
 }
 elements.modeCpu.addEventListener("click", () => setMode("cpu"));
 elements.modePvp.addEventListener("click", () => setMode("pvp"));
+elements.newGame.addEventListener("click",()=>{
+    game.level = 1; game.size = 3;
+    startGame();
+});
 elements.restart.addEventListener("click", () => startGame());
 elements.next.addEventListener("click", nextLevel);
 elements.continue.addEventListener("click",nextLevel);

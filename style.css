@@ -198,6 +198,7 @@
     }
 
     .cell{
+        position: relative;
         min-width: 0;
         min-height: 0;
         border: none;
@@ -366,4 +367,43 @@
     .instructions{
         padding: 14px 16px;
     }
+}
+
+.game-message.shuffle-soon{
+    background: #fff9db;
+    border-style: solid;
+}
+.board.is-shuffling {
+    animation: board-shake 0.4s ease;
+}
+
+@keyframes board-shake {
+    0% , 100% {transform: translateX(0);}
+    25% {transform: translateX(-5px) rotate(-0.6deg);}
+    50% {transform: translateX(5px) rotate(0.6deg);}
+    75% {transform: translateX(-3px);}
+}
+.cell-shuffled{
+    animation: cell-pop 0.4s ease;
+}
+
+@keyframes cell-pop{
+    0% {transform: scale(1); background: var(--win-bg);}
+    50% {transform: scale(0.75) rotate(8deg);}
+    100% {transform: scale(1);}
+}
+.cell.preview-cell{
+    background: #fffbeb;
+}
+.cell.preview-cell::after{
+    content: attr(data-ghost);
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(9px, 3vw, 26px);
+    opacity: 0.25;
+    color: var(--ink);
+    pointer-events: none;
 }
