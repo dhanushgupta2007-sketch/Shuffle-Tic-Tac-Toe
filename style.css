@@ -240,3 +240,130 @@
         from{transform: scale(0.95);}
         to{transform: scale(1);}
     }
+
+    .game-controls {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin: 12px 0 26px;
+    }
+
+    button.primary-btn,button.secondary-btn{
+        border: 2px solid var(--ink);
+        border-radius: 6px;
+        padding: 12px 22px;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 0.4px;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+
+    .primary-btn{
+        background: var(--x-color);
+        color: #ffffff;
+    }
+
+    .secondarybtn{
+        background: var(--paper);
+        color: var(--ink);
+    }
+
+    .primary-btn:hover,.secondarybtn:hover{
+        transform: translate(-1px,-1px);
+        box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .primary-btn:active,.secondarybtn.active{
+        transform: translate(2px, 2px);
+        box-shadow: none;
+    }
+
+    .instructions{
+        padding: 18px 20px;
+    }
+
+    .instructions h3{
+        font-size: 15px;
+        font-weight: 900;
+        text-transform:uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+
+    .instructions p{
+        color: var(--muted);
+        line-height: 1.6;
+        font-size: 14px;
+    }
+
+    .overlay{
+        position: fixed;
+        inset = 0;
+        background: rgba(24,24,22,0.72);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 10;
+    }
+
+    .overlay[hidden]{
+        display:none;
+    }
+
+    .result-card{
+        background: var(--paper);
+        border: 3px solid var(--ink);
+        border-radius: 8px;
+        padding: 32px 24px;
+        text-align: center;
+        width: 100%;
+        max-width: 380px;
+        box-shadow: 8px 8px 0px var(--ink);
+    }
+
+    .result-card h2{
+        font-size:26px;
+        font-weight: 900;
+        margin-bottom:10px;
+    }
+
+    .result-card p{
+        color: var(--muted);
+        line-height: 1.5;
+        margin-bottom: 24px;
+        font-size: 15px;
+    }
+    @media (max-width: 480px){
+        body{padding: 20px 12px}
+    }
+
+    .logo{
+        font-size: 30px;
+    }
+
+    .game-info {
+        gap: 8px;
+    }
+
+    .info-card{
+        padding: 10px 8px;
+    }
+
+    .info-card strong{
+        font-size: 16px;
+    }
+
+    .turn-section{
+        padding: 12px 14px;
+    }
+
+    .turn-section h2,.shuffle-counter strong{
+        font-size: 17px;
+    }
+
+    .instructions{
+        padding: 14px 16px;
+    }
